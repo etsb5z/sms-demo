@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>比亚迪保险 - 案件联系人</title>
+  <style>
+    * {margin: 0;padding: 0}
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: #0066cc;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .content {
+      padding: 24px;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .label {
+      font-weight: bold;
+      color: #555;
+      font-size: 14px;
+    }
+    .value {
+      font-size: 18px;
+      margin-top: 4px;
+    }
+    .call-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #00a86b;
+      color: white;
+      text-align: center;
+      font-size: 18px;
+      text-decoration: none;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: none;
+    }
+    .call-btn:hover {
+      background: #008a55;
+    }
+    .error {
+      padding: 20px;
+      text-align: center;
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>📞 案件联系人信息</h2>
+    </div>
+    <div id="content" class="content">
+      <!-- 动态内容将插入此处 -->
+    </div>
+  </div>
+
+  <script>
+    // 模拟案件数据库（实际应由后端 API 提供）
+    const CASE_DATA = {
+      "4001037061303301520260000015": {
+        caseId: "4001037061303301520260000015",
+        plate: "鲁FDS5118",
+        model: "比亚迪海豚",
+        adjusterName: "刘丽珊",
+        adjusterPhone: "19928813060"
+      },
+      "4001037061303301520260000016": {
+        caseId: "4001037061303301520260000016",
+        plate: "粤B88T88",
+        model: "比亚迪汉EV",
+        adjusterName: "张伟",
+        adjusterPhone: "13800138000"
+      }
+    };
+
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    function formatPhone(phone) {
+      // 格式化为 138 0013 8000（提升可读性）
+      return phone.replace(/(\d{3})(\d{4})(\d{4})/, "$1 $2 $3");
+    }
+
+    function renderCase(caseId) {
+      const data = CASE_DATA[caseId];
+      const contentEl = document.getElementById("content");
+
+      if (!data) {
+        contentEl.innerHTML = `
+          <div class="error">
+            <p>❌ 未找到案件信息</p>
+            <p>案件号：${caseId}</p>
+          </div>
+        `;
+        return;
+      }
+
+      contentEl.innerHTML = `
+        <div class="field">
+          <div class="label">案件号</div>
+          <div class="value">${data.caseId}</div>
+        </div>
+        <div class="field">
+          <div class="label">车牌号</div>
+          <div class="value">${data.plate}</div>
+        </div>
+        <div class="field">
+          <div class="label">车型</div>
+          <div class="value">${data.model}</div>
+        </div>
+        <div class="field">
+          <div class="label">查勘员</div>
+          <div class="value">${data.adjusterName}</div>
+        </div>
+        <a href="tel:${data.adjusterPhone}" class="call-btn">
+          ☎ 拨打 ${formatPhone(data.adjusterPhone)}
+        </a>
+      `;
+    }
+
+    // 页面加载时解析 case 参数
+    window.onload = () => {
+      const caseId = getQueryParam("case") || getQueryParam("c");
+      if (caseId) {
+        renderCase(caseId);
+      } else {
+        document.getElementById("content").innerHTML = `
+          <div class="error">
+            <p>⚠️ 请在链接中指定案件号</p>
+            <p>示例：<br><code>?case=4001037061303301520260000015</code></p>
+          </div>
+        `;
+      }
+    };
+  </script>
+</body>
+</html>
